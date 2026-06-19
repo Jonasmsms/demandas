@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demandas — Jonas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0A0C;
+  --panel:#131316;
+  --card:#1A1A1F;
+  --border:#26262C;
+  --fire:#FF5500;
+  --green:#22C55E;
+  --white:#F2F2F5;
+  --mid:#9B9BA5;
+  --dim:#5C5C66;
+}
+body{
+  background:var(--bg);color:var(--white);
+  font-family:'Barlow',sans-serif;
+  min-height:100vh;
+}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 100px}
+
+header{
+  position:sticky;top:0;z-index:10;
+  background:rgba(10,10,12,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  padding:18px 16px;
+}
+.header-inner{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.4rem;letter-spacing:.02em}
+h1 span{color:var(--fire)}
+.count-badge{
+  background:var(--fire);color:#fff;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;
+  padding:4px 12px;border-radius:100px;
+}
+
+/* FORM */
+.add-box{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:16px;margin:20px 0;
+}
+.add-row{display:flex;gap:10px;margin-bottom:10px}
+.add-row input{
+  flex:1;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;color:var(--white);
+  font-family:'Barlow',sans-serif;font-size:.95rem;
+}
+.add-row input::placeholder{color:var(--dim)}
+.add-row input:focus{outline:none;border-color:var(--fire)}
+textarea{
+  width:100%;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;color:var(--white);
+  font-family:'Barlow',sans-serif;font-size:.95rem;
+  resize:none;min-height:64px;margin-bottom:10px;
+}
+textarea::placeholder{color:var(--dim)}
+textarea:focus{outline:none;border-color:var(--fire)}
+.add-btn{
+  width:100%;background:var(--fire);color:#fff;border:none;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;
+  padding:13px;border-radius:10px;cursor:pointer;letter-spacing:.02em;
+  transition:background .15s;
+}
+.add-btn:hover{background:#FF7733}
+.add-btn:disabled{opacity:.4;cursor:default}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{
+  background:var(--card);border:1px solid var(--border);color:var(--mid);
+  font-family:'Barlow',sans-serif;font-size:.85rem;font-weight:500;
+  padding:7px 14px;border-radius:100px;cursor:pointer;transition:all .15s;
+}
+.filter-btn.active{background:var(--fire);border-color:var(--fire);color:#fff}
+
+/* LIST */
+.list{display:flex;flex-direction:column;gap:10px}
+.item{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;
+  display:flex;gap:12px;align-items:flex-start;
+  transition:opacity .2s,transform .2s;
+}
+.item.done{opacity:.45}
+.check{
+  width:24px;height:24px;border-radius:7px;border:2px solid var(--dim);
+  flex-shrink:0;margin-top:2px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.check:hover{border-color:var(--fire)}
+.check.checked{background:var(--green);border-color:var(--green)}
+.check svg{display:none;width:14px;height:14px}
+.check.checked svg{display:block}
+.item-body{flex:1;min-width:0}
+.item-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.item-loja{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.95rem;
+  color:var(--fire);text-transform:uppercase;letter-spacing:.02em;
+}
+.item.done .item-loja{color:var(--dim)}
+.item-time{font-size:.72rem;color:var(--dim)}
+.item-text{font-size:.92rem;color:var(--white);line-height:1.45}
+.item.done .item-text{text-decoration:line-through;color:var(--mid)}
+.del-btn{
+  flex-shrink:0;width:28px;height:28px;border-radius:7px;
+  background:transparent;border:none;color:var(--dim);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:color .15s,background .15s;margin-top:1px;
+}
+.del-btn:hover{color:#EF4444;background:rgba(239,68,68,.1)}
+
+.empty{
+  text-align:center;padding:60px 20px;color:var(--dim);
+}
+.empty-icon{font-size:2.5rem;margin-bottom:12px;opacity:.4}
+.empty-text{font-size:.95rem}
+
+.loading{text-align:center;padding:40px;color:var(--dim);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>Demanda<span>s</span></h1>
+    <div class="count-badge" id="countBadge">0</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="add-box">
+    <div class="add-row">
+      <input type="text" id="lojaInput" placeholder="Nome da loja" />
+    </div>
+    <textarea id="demandaInput" placeholder="O que precisa ser feito?"></textarea>
+    <button class="add-btn" id="addBtn">Adicionar demanda</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="pending">Pendentes</button>
+    <button class="filter-btn" data-filter="all">Todas</button>
+    <button class="filter-btn" data-filter="done">Concluídas</button>
+  </div>
+
+  <div id="list" class="list">
+    <div class="loading">Carregando...</div>
+  </div>
+
+</div>
+
+<script>
+let demandas = [];
+let currentFilter = 'pending';
+
+async function loadDemandas(){
+  try{
+    const result = await window.storage.get('demandas-list', true);
+    demandas = result ? JSON.parse(result.value) : [];
+  }catch(e){
+    demandas = [];
+  }
+  render();
+}
+
+async function saveDemandas(){
+  try{
+    await window.storage.set('demandas-list', JSON.stringify(demandas), true);
+  }catch(e){
+    console.error('Erro ao salvar', e);
+  }
+}
+
+function timeAgo(timestamp){
+  const diff = Date.now() - timestamp;
+  const min = Math.floor(diff/60000);
+  if(min < 1) return 'agora';
+  if(min < 60) return min+'min atrás';
+  const h = Math.floor(min/60);
+  if(h < 24) return h+'h atrás';
+  const d = Math.floor(h/24);
+  return d+'d atrás';
+}
+
+function render(){
+  const list = document.getElementById('list');
+  const pending = demandas.filter(d => !d.done);
+  document.getElementById('countBadge').textContent = pending.length;
+
+  let filtered = demandas;
+  if(currentFilter === 'pending') filtered = demandas.filter(d => !d.done);
+  if(currentFilter === 'done') filtered = demandas.filter(d => d.done);
+
+  filtered = [...filtered].sort((a,b) => b.createdAt - a.createdAt);
+
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">${currentFilter === 'done' ? 'Nenhuma demanda concluída ainda' : 'Nenhuma demanda por aqui'}</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(d => `
+    <div class="item ${d.done ? 'done' : ''}" data-id="${d.id}">
+      <div class="check ${d.done ? 'checked' : ''}" onclick="toggleDone('${d.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <span class="item-loja">${escapeHtml(d.loja || 'Sem loja')}</span>
+          <span class="item-time">${timeAgo(d.createdAt)}</span>
+        </div>
+        <div class="item-text">${escapeHtml(d.texto)}</div>
+      </div>
+      <button class="del-btn" onclick="deleteDemanda('${d.id}')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function toggleDone(id){
+  const d = demandas.find(x => x.id === id);
+  if(d){
+    d.done = !d.done;
+    render();
+    await saveDemandas();
+  }
+}
+
+async function deleteDemanda(id){
+  demandas = demandas.filter(x => x.id !== id);
+  render();
+  await saveDemandas();
+}
+
+async function addDemanda(){
+  const loja = document.getElementById('lojaInput').value.trim();
+  const texto = document.getElementById('demandaInput').value.trim();
+  if(!texto) return;
+
+  const newItem = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+    loja: loja,
+    texto: texto,
+    done: false,
+    createdAt: Date.now()
+  };
+
+  demandas.push(newItem);
+  document.getElementById('lojaInput').value = '';
+  document.getElementById('demandaInput').value = '';
+  render();
+  await saveDemandas();
+}
+
+document.getElementById('addBtn').addEventListener('click', addDemanda);
+document.getElementById('demandaInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){
+    addDemanda();
+  }
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    currentFilter = this.dataset.filter;
+    render();
+  });
+});
+
+// Carrega ao iniciar
+loadDemandas();
+
+// Atualiza automaticamente a cada 5 segundos para refletir mudanças de outras pessoas
+setInterval(loadDemandas, 5000);
+</script>
+</body>
+</html>
